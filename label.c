@@ -14,6 +14,30 @@
 
 static double nicenum();
 
+// The dry run rounds the range outward, so recomputing the spacing from the
+// widened range can pick a different step.  Choose the nice step near d that
+// lands exactly on both ends, and is closest to the requested tick count.
+static double matchspacing(double min, double max, double d, int nticks) {
+    static const double f[] = { 1.0, 0.5, 0.2, 2.0, 5.0 };
+    double best = d, c, q;
+    int i, n, bestdiff = -1, diff;
+
+    for (i = 0; i < 5; i++) {
+	c = d * f[i];
+	n = (int)rint((max - min) / c);
+	q = min / c;
+	if (fabs(q - rint(q)) > 1e-6 || fabs(max / c - rint(max / c)) > 1e-6) {
+	    continue;
+	}
+	diff = abs(n - nticks);
+	if (bestdiff < 0 || diff < bestdiff) {
+	    bestdiff = diff;
+	    best = c;
+	}
+    }
+    return best;
+}
+
 void maxxdiv(double nticks)  {
     nxticks=(int) nticks;
 }
@@ -42,6 +66,7 @@ int logmode, int dryrun) {
 	} else {
 	    graphmin = *min;
 	    graphmax = *max;
+	    d = matchspacing(graphmin, graphmax, d, nticks);
 	}
 
 	// int nfrac;

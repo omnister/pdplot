@@ -34,6 +34,24 @@ char *skipblanks(char *s) {
    return(s);
 }
 
+// get rid of newlines and <cr>
+char *chomp(char *s)
+{                              
+    int n;
+    if (s == NULL) {
+        return (s);
+    }
+    n = strlen(s);
+    s += (n - 1);
+
+    while (*s == '\n' || *s == '\r' || *s == 0x0d) {
+        *s = '\0';
+        --s;
+    }
+    return (s);
+}
+
+
 // get a line from stdin, return it in
 // pieces delimited by ";;"
 
@@ -46,7 +64,7 @@ int multi_string(char *s, int n) {
     if (in==NULL) {     // need a new line
         // if (fgets(str, BUFSIZE, stdin) != NULL) {
         if (procXevent(str,BUF_SIZE) != EOF) {
-            // chomp(str);
+            chomp(str);
             in = str;
         } else {
             return(EOF);
