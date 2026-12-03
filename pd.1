@@ -13,7 +13,8 @@ reads ASCII x-y pairs and commands from standard input
 to create a formatted plot of the data in an X11 window.
 The input lines should consist of either an x-y pair or a
 formatting command, one per line.
-Blank lines and lines starting with "#" are ignored.
+Blank lines and lines starting with "#" are ignored. Multiple commands or x-y pairs can be sent one per line, or
+multiple commands and/or points can be sent on one line separated by ';;'.
 .PP
 The easiest way to invoke
 .B Pdplot\^
@@ -696,8 +697,8 @@ This version of Pdplot does not implement the following Autoplot commands:
 .SH BUGS
 
 .PP
-Cursor coordinate picking probably doesn't yet work on log scales.  Multiple commands cannot yet be
-entered by using ";;" delimiters on a given line.  Log scales only have ticks at decade
-intervals and do not yet use metric prefixes (10k 100k 1M 10M 100M 1G...).  No provision has
-yet been made to handle two title lines.
+Cursor coordinate picking probably doesn't yet work on log scales.  Log
+scales only have ticks at decade intervals and do not yet use metric
+prefixes (10k 100k 1M 10M 100M 1G...).  No provision has yet been made
+to handle two title lines. 
 

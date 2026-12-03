@@ -34,6 +34,38 @@ char *skipblanks(char *s) {
    return(s);
 }
 
+// get a line from stdin, return it in
+// pieces delimited by ";;"
+
+int multi_string(char *s, int n) {
+    static char str[BUF_SIZE];
+    static char *in = NULL;
+    const char *delim = ";;";
+    char *token;
+
+    if (in==NULL) {     // need a new line
+        // if (fgets(str, BUFSIZE, stdin) != NULL) {
+        if (procXevent(str,BUF_SIZE) != EOF) {
+            // chomp(str);
+            in = str;
+        } else {
+            return(EOF);
+        }
+    }
+
+    if ((token = strstr(in, delim))) {
+        *token = '\0';
+        strncpy(s,in,n); // printf("%s\n", in);
+        in = token+strlen(delim);
+        return(1);
+    } else {
+        strncpy(s,in,n); // printf("%s\n", in);
+        in=NULL;
+        return(1);
+    }
+}
+
+
 int main(int argc, char *argv[])
 {
     int n;
@@ -98,7 +130,8 @@ int main(int argc, char *argv[])
     }
 
   while (1) {
-    while(getz(s,BUF_SIZE) != EOF) {
+    // while(getz(s,BUF_SIZE) != EOF) {	// get a line from stdin
+    while(multi_string(s,BUF_SIZE) != EOF) {	// get a line from stdin
        line++;
        sp=skipblanks(s);
        if ((n=sscanf(sp,"%lf %lf",&x,&y))==2) {
