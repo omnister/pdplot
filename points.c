@@ -41,6 +41,7 @@ static int autosymflag=1;
 static int isotropic=0;
 static double isoscale=1.0;
 static int symline=0;
+
 int nxticks=9;
 int nyticks=9;
 
@@ -917,8 +918,8 @@ void render() 	// this is where the image gets drawn
       // do a dry run on labels to get exact scales
 
       if (debug) printf("calling ll: %g %g %g %g\n", xmin, pd->ymin, xmax, pd->ymax);
-      //loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks/(numplots+2),0, 1, pd->ylogmode, 1); 
-      loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks,0, 1, pd->ylogmode, 1); 
+      loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks/(numplots+2),0, 1, pd->ylogmode, 1); 
+      // loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks,0, 1, pd->ylogmode, 1); 
       loose_label(pd,&(xmin),&(xmax),nxticks, 1, (i==0), plots[0].xlogmode, 1);		   
       if (debug) printf("bounds %g %g %g %g\n", xmin, pd->ymin, xmax, pd->ymax);
 
@@ -1001,8 +1002,8 @@ void render() 	// this is where the image gets drawn
 
       // now run labels with possibly tweaked urxy, llxy for isotropic plot
       if (debug) printf("calling ll: %g %g %g %g\n", xmin, pd->ymin, xmax, pd->ymax);
-      //loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks/(numplots+2),0, 1, pd->ylogmode, 0); 
-      loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks,0, 1, pd->ylogmode, 0); 
+      loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks/(numplots+2),0, 1, pd->ylogmode, 0); 
+      // loose_label(pd,&(pd->ymin),&(pd->ymax),nyticks,0, 1, pd->ylogmode, 0); 
       loose_label(pd,&(xmin),&(xmax),nxticks, 1, (i==0), plots[0].xlogmode, 0);		   
       if (debug) printf("%g %g %g %g\n", xmin, pd->ymin, xmax, pd->ymax);
     }
