@@ -64,6 +64,14 @@ then you can add the cosine plot to the *existing* graph by doing
 data, rescales the axes and updates the graph.
 
 ![sine/cosine plot](images/sine.png)
+
+Batch (no X11) use: "pdplot -b < script" never opens a window.  End the
+script with an "svg name" (or "post name") command to write name.svg and
+exit at end of input.  -W and -H set the virtual window size in pixels
+(default 1000x600).  This is handy for generating figures from scripts or
+over ssh.  The pd script does this for you:
+"pd -b -W 1000 -H 400 -s fig1 data.txt" writes fig1.svg without using the
+daemon or X11.
 	
 --
 Rick Walker

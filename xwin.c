@@ -50,6 +50,15 @@ Window win;
 Drawable *dd=&win;
 unsigned int width, height;
 GC gc,gcx;
+int headless=0;		// 1 = never touch X11; only the svg/post/hpgl/... dumps work
+
+// set up for batch use with no X11 connection; the dump commands render
+// from the internal data at the given virtual window size
+void initHeadless(unsigned int w, unsigned int h) {
+    headless = 1;
+    width = w;
+    height = h;
+}
 
 void initX() {
     int x,y;
@@ -300,6 +309,10 @@ int procXevent(char *s, int n) {
 
     fd_set rset, tset;
     // static char *s = NULL;
+
+    if (headless) {		// no X events or redraws, just read the next line
+	return (fgets(s,n,stdin) == NULL) ? EOF : 1;
+    }
   
     /* courtesy g_plt_X11.c code from gnuplot */
     cn = ConnectionNumber(dpy);
@@ -407,6 +420,7 @@ void doXevent(char *s) {
 }
 
 void xwin_top() {
+ if (headless) return;
  XRaiseWindow(dpy, win);
 }
 
@@ -673,6 +687,7 @@ void xwin_draw_box(double x1, double y1, double x2, double y2)
 
 void xwin_annotate(PLOTDAT *pd, char *buf) {
    double size;
+   if (headless) return;
    size = (double) ((width+height)/80);
    XClearArea(dpy, win, 0, height-(int)(size*1.5), width, 1.5*size, False);
    do_note(pd, buf, (double) width/2, (double) 5, MIRROR_OFF,
@@ -733,6 +748,10 @@ int xwin_dump_graphics(char *cmd)
     Visual *default_visual;
 
     Pixmap pixmap;
+    if (headless) {
+	fprintf(stderr, "%s: graph (bitmap dump) needs X11; use svg or post with -b\n", progname);
+	return(0);
+    }
     pixmap = XCreatePixmap(dpy, RootWindow(dpy,screen_num), width, 
     	height, DefaultDepth(dpy, DefaultScreen(dpy)));
     dd=&pixmap;

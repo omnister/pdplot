@@ -789,6 +789,9 @@ void render() 	// this is where the image gets drawn
 	   1.28, 0.0, 0.0, 0, 1);
     }
     if (plots[0].xaxis != NULL) {
+       plots[numplots].llx = llx;	// geometry is otherwise stale on a first draw
+       plots[numplots].urx = urx;
+       plots[numplots].lly = lly;
        xwin_set_pen_line(1,0);
        axislabel(&plots[numplots],plots[0].xaxis,1);
     }

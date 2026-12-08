@@ -2,8 +2,8 @@
 #
 # pd --- user script to send data to pdplot daemon
 #
-usage="usage:  pd [-k][-n][-p][-d N] [-w window_name] [file...]"
-gopts='c:knp:rd:f:w:g:h:s:a:'
+usage="usage:  pd [-k][-n][-p][-d N] [-w window_name] [file...]\n       pd -b [-W width][-H height] -s|-p|-a|-h|-f|-c <file> [file...]"
+gopts='c:knp:rd:f:w:g:h:s:a:bW:H:'
 #
 #   -n	      don't clear the existing data
 #   -k	      kill the pdplot daemon, remove the pipe
@@ -17,11 +17,15 @@ gopts='c:knp:rd:f:w:g:h:s:a:'
 #   -r	      refresh the window
 #   -d N      debug level N (default 0)
 #   -w name   specify the name of the window
+#   -b	      batch: render a dump directly, no X11 window or daemon
+#   -W/-H n   batch window size in pixels (default 1000x600)
 
 wd=`pwd`
 clear="clear"
 kill=0
 cmd=""
+batch=0
+bopts=""
 debug=""
 given_name=""
 
@@ -46,6 +50,8 @@ while [ $# -gt 0 ] ; do
 	-g )    cmd="graph $wd/$2"; shift 2 ;;
 	-h )    cmd="hpgl $wd/$2"; shift 2 ;;
 	-w )	given_name=$2; shift 2 ;;
+	-b )	batch=1; shift ;;
+	-W | -H )	bopts="$bopts $1 $2"; shift 2 ;;
 	-- )	shift; break ;;
 	#### These cases should never be executed:
 	-* )	echo "$0: script error: option '$1' not handled" 1>&2; exit 2;;
@@ -59,6 +65,20 @@ done
 files=$*
 
 pdplot=pdplot
+
+if [ $batch = 1 ] ; then
+    # no daemon, pipe or $DISPLAY needed; the dump command names the output
+    case "$cmd" in
+	svg\ * | post\ * | autoplot\ * | hpgl\ * | dxf\ * | pig\ * ) ;;
+	* ) echo "pd: -b needs one of -s -p -a -h -f -c <file>" 1>&2; exit 2 ;;
+    esac
+    {
+    cat $files
+    echo ""
+    echo "$cmd"
+    } | $pdplot -b $bopts $debug
+    exit $?
+fi
 
 if [ -z "$given_name" ] ; then given_name=$(basename $0) ; fi
 

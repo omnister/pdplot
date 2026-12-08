@@ -97,23 +97,38 @@ int main(int argc, char *argv[])
     double tmp;
     int itmp;
     int opt;
+    int batch=0;
+    unsigned int bw=1000, bh=600;	// virtual window size for -b
 
     progname = argv[0];
 
     setvbuf(stdin, NULL, _IONBF, 0);  // make stdin unbuffered 
 
-    while ((opt=getopt(argc, argv, "D:")) != -1) {
+    while ((opt=getopt(argc, argv, "D:bW:H:")) != -1) {
         switch (opt) {
 	case 'D':
 	    // DISPLAY string is in optarg;
+	    break;
+	case 'b':
+	    batch = 1;
+	    break;
+	case 'W':
+	    bw = atoi(optarg);
+	    break;
+	case 'H':
+	    bh = atoi(optarg);
 	    break;
 	//case 'r':
 	    // com_ci(optarg); // open rawfile 
 	    // break;
 	default:	/* '?' */
-	   fprintf(stderr, "usage: %s [-D display] <script>\n", argv[0]);
+	   fprintf(stderr, "usage: %s [-D display] [-b [-W width] [-H height]] <script>\n", argv[0]);
 	   exit(1);
 	}
+    }
+    if (bw < 100 || bh < 100) {
+	fprintf(stderr, "%s: -W/-H must be at least 100\n", argv[0]);
+	exit(1);
     }
 
     if (optind >= argc) {	/* fake an argument list */
@@ -125,8 +140,11 @@ int main(int argc, char *argv[])
 	// gargc = --argc;
     }
 
-    initX();
-    initsym();
+    if (batch) {
+	initHeadless(bw, bh);
+    } else {
+	initX();
+    }
     initplot();
 
     if (access("./NOTEDATA.F", R_OK) == 0) {
@@ -433,6 +451,9 @@ int main(int argc, char *argv[])
 	      fprintf(stderr,"%s: syntax error on line %d: \"%s\"\n", progname, line,s);
 	  }
        }
+    }
+    if (batch) {	// EOF on stdin ends a batch run
+	break;
     }
     usleep(500); 	// don't hog CPU
     clearerr(stdin);	// recover from EOF on input pipe file

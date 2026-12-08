@@ -7,6 +7,10 @@ pdplot \- plot ASCII data to an X window
 .br
 .B pd [-n] [-k] [-a<apfile>] [-c<pigletfile>] [-f<dxf>] [-g<pngfile>] [-h<hpgl>] [-p<ps>] [-s<svg>] [-w<windowname>] [-r] [file1 file2...]
 .br
+.B pdplot -b [-W width] [-H height] < script
+.br
+.B pd -b [-W width] [-H height] -s|-p|-a|-h|-f|-c <file> [file1 file2...]
+.br
 .SH DESCRIPTION
 .B Pdplot
 reads ASCII x-y pairs and commands from standard input 
@@ -105,6 +109,53 @@ daemon and close the graphics window.
 .TP
 .B "\-r"
 Force a refresh of the screen.
+.SH BATCH (HEADLESS) USE
+.B pdplot \-b [\-W width] [\-H height] < script
+.PP
+With
+.B \-b
+pdplot never connects to an X server and no window is created.  It reads
+the script from standard input, renders any
+.B svg, post, hpgl, autoplot, dxf
+or
+.B pig
+command directly from its internal data, and exits at end of input.  The
+dump commands write
+.I <file>.svg
+etc. as usual, so a script such as
+.nf
+
+    title ringing
+    xscale 1e-9 time (ns)
+    yscale 1 vout
+    <x y data...>
+    svg ringing
+
+.fi
+run with
+.B pdplot \-b < script
+produces
+.I ringing.svg
+with no display.  The
+.B graph
+(bitmap) command needs X11 and is rejected in this mode.
+.B \-W
+and
+.B \-H
+set the virtual window size in pixels (default 1000 x 600, minimum 100); the
+svg and postscript output inherit this size and aspect ratio.  The
+.PP
+The
+.B pd(1)
+wrapper can drive this mode without touching any running daemon or X server:
+.br
+.B pd \-b [\-W width] [\-H height] \-s|\-p|\-a|\-h|\-f|\-c <file> [datafile...]
+.br
+It pipes the data files and the dump command into a one-shot
+.B pdplot \-b
+and needs neither $DISPLAY nor the fifo.  For example,
+.B pd \-b \-W 1000 \-H 400 \-s fig1 fig1.txt
+writes fig1.svg.
 .SH GENERAL USAGE
 .PP
 After the X11 window is created, it can be resized and zoomed in several
